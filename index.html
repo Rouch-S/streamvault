@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0B0E14" />
+  <meta name="theme-color" content="#09090B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>StreamVault — Медіабібліотека та Календар Стрімів</title>
@@ -22,11 +22,11 @@
             mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
           },
           colors: {
-            bg: '#0B0E14',
-            surface: '#131823',
-            elevated: '#1B2232',
-            accent: '#8B5CF6',
-            cyan: '#06B6D4'
+            bg: '#09090B',
+            surface: '#111114',
+            elevated: '#18181B',
+            accent: '#7C3AED',
+            cyan: '#22D3EE'
           }
         }
       }
@@ -34,50 +34,238 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg-base: #09090B;
+      --text-main: #FAFAFA;
+      --text-muted: #A1A1AA;
+      --glass-bg: rgba(24, 24, 27, 0.38);
+      --glass-bg-hover: rgba(30, 30, 36, 0.50);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-border-hover: rgba(255, 255, 255, 0.24);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.72);
+      --panel-bg: rgba(12, 12, 16, 0.48);
+      --input-bg: rgba(9, 9, 11, 0.45);
+      --elev-bg: rgba(255, 255, 255, 0.07);
+      --elev-hover: rgba(255, 255, 255, 0.13);
+    }
+    html.light {
+      --bg-base: #EEF2FF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --glass-bg: rgba(255, 255, 255, 0.48);
+      --glass-bg-hover: rgba(255, 255, 255, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-border-hover: rgba(139, 92, 246, 0.35);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 16px 38px -18px rgba(30, 41, 59, 0.16);
+      --panel-bg: rgba(255, 255, 255, 0.45);
+      --input-bg: rgba(255, 255, 255, 0.62);
+      --elev-bg: rgba(15, 23, 42, 0.06);
+      --elev-hover: rgba(15, 23, 42, 0.11);
+    }
     body {
-      background-color: #0B0E14;
-      color: #F1F5F9;
+      background-color: var(--bg-base);
+      color: var(--text-main);
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(680px circle at 10% 5%, rgba(139, 92, 246, 0.28), transparent 60%),
+        radial-gradient(620px circle at 92% 10%, rgba(34, 211, 238, 0.22), transparent 58%),
+        radial-gradient(560px circle at 50% 95%, rgba(16, 185, 129, 0.16), transparent 60%),
+        radial-gradient(480px circle at 80% 75%, rgba(244, 63, 94, 0.12), transparent 60%);
+      transition: opacity 0.3s ease, background 0.3s ease;
+    }
+    html.light .ambient-bg {
+      background:
+        radial-gradient(720px circle at 8% 6%, rgba(167, 139, 250, 0.36), transparent 60%),
+        radial-gradient(640px circle at 90% 10%, rgba(103, 232, 249, 0.34), transparent 58%),
+        radial-gradient(580px circle at 50% 95%, rgba(110, 231, 183, 0.28), transparent 60%),
+        radial-gradient(520px circle at 82% 72%, rgba(253, 164, 175, 0.24), transparent 60%);
     }
     .glass-card {
-      background: rgba(19, 24, 35, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 1rem;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.25rem;
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      box-shadow: 0 1px 0 var(--glass-highlight) inset, var(--glass-shadow);
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
     .glass-card:hover {
-      border-color: rgba(139, 92, 246, 0.28);
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-hover);
     }
-    .live-pulse {
-      animation: pulse-live 1.6s infinite;
+    .glass-sidebar, .glass-header, .glass-dock {
+      background: var(--panel-bg) !important;
+      backdrop-filter: blur(24px) saturate(175%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+      border-color: var(--glass-border) !important;
     }
-    @keyframes pulse-live {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.92); }
+    .glass-modal {
+      background: var(--glass-bg-hover) !important;
+      backdrop-filter: blur(28px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+      border-color: var(--glass-border) !important;
+      box-shadow: 0 24px 60px -16px rgba(0,0,0,0.45) !important;
+    }
+    .kpi-tile {
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-tile::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(240px circle at 100% 0%, var(--glass-highlight), transparent 62%);
+    }
+    .tab-panel {
+      animation: fadeSlide 0.22s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Light theme semantic overrides */
+    html.light .text-white,
+    html.light .text-zinc-100,
+    html.light .text-slate-100,
+    html.light .text-slate-200 { color: #0F172A !important; }
+    html.light .text-zinc-300,
+    html.light .text-slate-300 { color: #334155 !important; }
+    html.light .text-zinc-400,
+    html.light .text-slate-400 { color: #475569 !important; }
+    html.light .text-zinc-500,
+    html.light .text-slate-500 { color: #64748B !important; }
+    html.light .bg-bg,
+    html.light .bg-bg\/60,
+    html.light .bg-bg\/80,
+    html.light .bg-bg\/50,
+    html.light .bg-bg\/40 { background-color: var(--input-bg) !important; }
+    html.light .bg-surface { background-color: rgba(255, 255, 255, 0.72) !important; }
+    html.light .bg-elevated,
+    html.light .bg-zinc-900\/90,
+    html.light .bg-zinc-900\/70 { background-color: var(--elev-bg) !important; }
+    html.light .border-white\/10,
+    html.light .border-white\/5,
+    html.light .border-white\/\[0\.06\],
+    html.light .border-white\/\[0\.08\],
+    html.light .border-white\/\[0\.09\] { border-color: rgba(15, 23, 42, 0.10) !important; }
+    html.light .hover\:bg-slate-700:hover,
+    html.light .hover\:bg-zinc-800:hover,
+    html.light .hover\:bg-white\/5:hover,
+    html.light .hover\:bg-white\/10:hover { background-color: var(--elev-hover) !important; }
+    html.light .bg-zinc-100 { background-color: #0F172A !important; color: #FFFFFF !important; }
+    html.light .bg-zinc-100:hover { background-color: #1E293B !important; }
+    html.light .bg-zinc-100 span,
+    html.light .bg-zinc-100 svg { color: #FFFFFF !important; }
+    html.light .text-violet-300,
+    html.light .text-violet-400 { color: #6D28D9 !important; }
+    html.light .text-cyan-300,
+    html.light .text-cyan-400 { color: #0E7490 !important; }
+    html.light .text-emerald-300,
+    html.light .text-emerald-400 { color: #047857 !important; }
+    html.light .text-amber-300,
+    html.light .text-amber-400 { color: #B45309 !important; }
+    html.light .text-rose-300,
+    html.light .text-rose-400 { color: #BE123C !important; }
+    html.light .text-sky-300 { color: #0369A1 !important; }
+    html.light .placeholder-slate-500::placeholder,
+    html.light .placeholder-slate-600::placeholder,
+    html.light .placeholder-zinc-500::placeholder { color: #64748B !important; }
+    html.light input,
+    html.light select,
+    html.light textarea { color: #0F172A !important; }
+    html.light .live-bar-theme {
+      background: linear-gradient(90deg, rgba(255, 228, 230, 0.78), rgba(255, 255, 255, 0.65)) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    html.light .timer-card-theme {
+      background: linear-gradient(135deg, rgba(255,255,255,0.62), rgba(237,233,254,0.52)) !important;
+    }
+    html.light .cloud-card-theme {
+      background: linear-gradient(135deg, rgba(255,255,255,0.58), rgba(236,253,245,0.48)) !important;
+    }
+    /* Keep white text on solid colored action buttons in light mode */
+    html.light .bg-violet-600,
+    html.light .bg-cyan-600,
+    html.light .bg-emerald-600,
+    html.light .bg-rose-600,
+    html.light .bg-rose-600\/90,
+    html.light .bg-amber-600 { color: #FFFFFF !important; }
+    html.light .bg-violet-600 *,
+    html.light .bg-cyan-600 *,
+    html.light .bg-emerald-600 *,
+    html.light .bg-rose-600 *,
+    html.light .bg-rose-600\/90 *,
+    html.light .bg-amber-600 * { color: #FFFFFF !important; }
+    html.light .bg-white.text-zinc-950 { background-color: #0F172A !important; color: #FFFFFF !important; border-color: #0F172A !important; }
+
+    .glass-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(72px);
+      opacity: 0.55;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    .orb-1 {
+      width: 340px; height: 340px; top: -60px; left: -40px;
+      background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    }
+    .orb-2 {
+      width: 300px; height: 300px; top: 18%; right: -60px;
+      background: linear-gradient(135deg, #06B6D4, #3B82F6);
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 280px; height: 280px; bottom: -40px; left: 32%;
+      background: linear-gradient(135deg, #10B981, #8B5CF6);
+      animation-delay: -12s;
+    }
+    html.light .glass-orb { opacity: 0.42; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -22px) scale(1.08); }
     }
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0B0E14; }
-    ::-webkit-scrollbar-thumb { background: #2A3347; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    ::-webkit-scrollbar-track { background: #09090B; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     /* Modal animation */
     .modal-backdrop {
-      background: rgba(5, 7, 12, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(10px);
     }
     .pb-safe {
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row">
+<body class="min-h-screen flex flex-col md:flex-row selection:bg-violet-500/30 selection:text-violet-100">
+  <div class="ambient-bg">
+    <div class="glass-orb orb-1"></div>
+    <div class="glass-orb orb-2"></div>
+    <div class="glass-orb orb-3"></div>
+  </div>
 
   <!-- Desktop Sidebar -->
-  <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 bg-[#0F131D] border-r border-white/10 h-screen sticky top-0 p-5">
+  <aside class="glass-sidebar hidden md:flex md:flex-col md:w-64 lg:w-[272px] shrink-0 border-r h-screen sticky top-0 p-5">
     <div class="flex items-center gap-3 mb-8 px-1">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-violet-500/25 ring-1 ring-white/15">
         <i data-lucide="tv-2" class="w-5 h-5 text-white"></i>
       </div>
       <div>
@@ -118,13 +306,23 @@
       </button>
     </nav>
 
+    <button id="theme-toggle-desktop" type="button" class="mb-3 w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-elevated hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 transition">
+      <span class="flex items-center gap-2">
+        <i id="theme-icon-desktop" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+        <span id="theme-label-desktop">Світла тема</span>
+      </span>
+      <span class="w-8 h-4 rounded-full bg-white/15 relative inline-flex items-center px-0.5">
+        <span id="theme-knob-desktop" class="w-3 h-3 rounded-full bg-white transition-transform translate-x-0"></span>
+      </span>
+    </button>
+
     <!-- Sidebar Quick Actions -->
     <div class="pt-4 border-t border-white/10 space-y-2.5">
-      <button id="sidebar-add-media" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-[0.98] text-white text-sm font-semibold transition-all shadow-lg shadow-violet-600/20">
+      <button id="sidebar-add-media" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white active:scale-[0.98] text-zinc-950 text-sm font-semibold transition-all shadow-sm">
         <i data-lucide="plus" class="w-4 h-4"></i>
         <span>Додати тайтл</span>
       </button>
-      <button id="sidebar-add-stream" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-elevated hover:bg-slate-700/70 text-slate-200 text-sm font-medium transition-all border border-white/10">
+      <button id="sidebar-add-stream" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 active:scale-[0.98] text-zinc-200 text-sm font-medium transition-all border border-white/[0.08]">
         <i data-lucide="calendar-plus" class="w-4 h-4 text-cyan-400"></i>
         <span>Запланувати стрім</span>
       </button>
@@ -132,7 +330,7 @@
   </aside>
 
   <!-- Mobile Header -->
-  <header class="md:hidden sticky top-0 z-30 bg-[#0F131D]/95 backdrop-blur border-b border-white/10 px-4 py-3 flex items-center justify-between">
+  <header class="glass-header md:hidden sticky top-0 z-30 border-b px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center">
         <i data-lucide="tv-2" class="w-4 h-4 text-white"></i>
@@ -144,20 +342,23 @@
       </span>
     </div>
     <div class="flex items-center gap-2">
-      <button id="mobile-add-stream" title="Запланувати стрім" class="p-2 rounded-lg bg-elevated border border-white/10 text-cyan-400">
+      <button id="theme-toggle-mobile" type="button" title="Змінити тему" class="p-2 rounded-xl bg-elevated border border-white/10 text-amber-400 active:scale-95 transition">
+        <i id="theme-icon-mobile" data-lucide="sun" class="w-4 h-4"></i>
+      </button>
+      <button id="mobile-add-stream" title="Запланувати стрім" class="p-2 rounded-xl bg-zinc-900 border border-white/[0.08] text-cyan-300 active:scale-95 transition">
         <i data-lucide="calendar-plus" class="w-4 h-4"></i>
       </button>
-      <button id="mobile-add-media" title="Додати тайтл" class="p-2 rounded-lg bg-violet-600 text-white">
+      <button id="mobile-add-media" title="Додати тайтл" class="p-2 rounded-xl bg-zinc-100 text-zinc-950 active:scale-95 transition">
         <i data-lucide="plus" class="w-4 h-4"></i>
       </button>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 min-w-0 p-4 md:p-6 lg:p-8 pb-24 md:pb-8 max-w-7xl mx-auto w-full">
+  <main class="flex-1 min-w-0 p-4 md:p-7 lg:p-9 pb-28 md:pb-10 max-w-7xl mx-auto w-full">
 
     <!-- Persistent Live Bar (shown when timer is running/paused on other tabs) -->
-    <div id="global-live-bar" class="hidden mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-rose-950/70 via-violet-950/60 to-surface border border-rose-500/30 flex flex-wrap items-center justify-between gap-3">
+    <div id="global-live-bar" class="live-bar-theme hidden mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-rose-950/50 via-zinc-900/50 to-zinc-900/50 border border-rose-500/30 backdrop-blur-xl shadow-lg flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div id="global-live-dot" class="w-3 h-3 rounded-full bg-rose-500 live-pulse shrink-0"></div>
         <div class="min-w-0">
@@ -226,7 +427,7 @@
           <h2 class="text-2xl font-bold tracking-tight text-white">Медіабібліотека</h2>
           <p class="text-sm text-slate-400 mt-0.5">Ігри, аніме, серіали та фільми з прогресом і планами на стрім.</p>
         </div>
-        <button id="lib-add-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition shadow-lg shadow-violet-600/20">
+        <button id="lib-add-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white active:scale-[0.98] text-zinc-950 text-sm font-semibold transition shadow-sm">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Новий тайтл</span>
         </button>
@@ -268,7 +469,7 @@
           <h2 class="text-2xl font-bold tracking-tight text-white">Календар стрімів</h2>
           <p class="text-sm text-slate-400 mt-0.5">Плануйте майбутні ефіри та переглядайте вже проведені.</p>
         </div>
-        <button id="cal-add-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition">
+        <button id="cal-add-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white active:scale-[0.98] text-zinc-950 text-sm font-semibold transition shadow-sm">
           <i data-lucide="calendar-plus" class="w-4 h-4"></i>
           <span>Запланувати стрім</span>
         </button>
@@ -324,7 +525,7 @@
       </div>
 
       <!-- Live Timer Card -->
-      <div class="glass-card p-5 md:p-7 bg-gradient-to-br from-surface via-surface to-violet-950/30 border-violet-500/20">
+      <div class="glass-card timer-card-theme p-6 md:p-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
           <div class="text-center lg:text-left space-y-3">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-elevated border border-white/10 text-xs font-semibold" id="timer-status-pill">
@@ -434,7 +635,7 @@
       </div>
 
       <!-- Cloud Real-Time Sync Card -->
-      <div class="glass-card p-5 space-y-4 border-violet-500/25 bg-gradient-to-br from-surface to-violet-950/20">
+      <div class="glass-card cloud-card-theme p-5 space-y-4 border-violet-500/25">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
@@ -567,7 +768,7 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0F131D]/95 backdrop-blur border-t border-white/10 px-1 pt-1.5 pb-safe flex items-center justify-around" id="mobile-nav">
+  <nav class="glass-dock md:hidden fixed bottom-3 left-3 right-3 z-30 border rounded-2xl px-1.5 py-1.5 flex items-center justify-around shadow-2xl" id="mobile-nav">
     <button data-tab="dashboard" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium">
       <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
       <span>Огляд</span>
@@ -597,7 +798,7 @@
 
   <!-- MODAL: Add/Edit Media -->
   <div id="modal-media" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-surface border border-white/10 w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="glass-modal border w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between p-4 border-b border-white/10 sticky top-0 bg-surface z-10">
         <h3 id="modal-media-title" class="text-lg font-bold text-white">Додати тайтл</h3>
         <button data-close="modal-media" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
@@ -686,7 +887,7 @@
 
   <!-- MODAL: Add/Edit Scheduled Stream -->
   <div id="modal-stream" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-surface border border-white/10 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="glass-modal border w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between p-4 border-b border-white/10">
         <h3 id="modal-stream-title" class="text-lg font-bold text-white">Запланувати стрім</h3>
         <button data-close="modal-stream" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
@@ -753,7 +954,7 @@
 
   <!-- MODAL: Manual Stream Log -->
   <div id="modal-log" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-surface border border-white/10 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl">
+    <div class="glass-modal border w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl">
       <div class="flex items-center justify-between p-4 border-b border-white/10">
         <h3 class="text-lg font-bold text-white">Записати проведений стрім</h3>
         <button data-close="modal-log" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
@@ -803,9 +1004,68 @@
     </div>
   </div>
 
+  <!-- MODAL: Manage Custom Categories / Sub-themes -->
+  <div id="modal-categories" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-modal border w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between p-4 border-b border-white/10 sticky top-0 bg-inherit backdrop-blur-xl z-10">
+        <div>
+          <h3 class="text-lg font-bold text-white">Власні підтеми</h3>
+          <p class="text-[11px] text-slate-400">Додавай свої категорії (манґа, подкасти, мультфільми тощо)</p>
+        </div>
+        <button data-close="modal-categories" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-4">
+        <form id="form-category" class="space-y-3 p-3.5 rounded-2xl bg-bg/60 border border-white/10">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Назва підтеми *</label>
+              <input id="cat-label" required type="text" maxlength="24" placeholder="Напр. Манґа, Шоу..." class="w-full px-3 py-2 rounded-xl bg-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-violet-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Одиниця прогресу</label>
+              <input id="cat-unit" type="text" maxlength="10" value="шт." placeholder="том, сер., год." class="w-full px-3 py-2 rounded-xl bg-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-violet-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Іконка</label>
+              <select id="cat-icon" class="w-full px-3 py-2 rounded-xl bg-elevated border border-white/10 text-sm text-slate-200 focus:outline-none focus:border-violet-500">
+                <option value="bookmark">Закладка</option>
+                <option value="book-open">Книга / Манґа</option>
+                <option value="headphones">Подкаст / Музика</option>
+                <option value="youtube">Відео / Шоу</option>
+                <option value="tv">Мультфільм / ТБ</option>
+                <option value="dice-5">Настільні ігри</option>
+                <option value="star">Обране</option>
+                <option value="flame">Хіт / Тренд</option>
+                <option value="palette">Арт / Творчість</option>
+                <option value="code-2">ІТ / Код</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Колір</label>
+              <input id="cat-color" type="color" value="#EC4899" class="w-full h-9 p-1 rounded-xl bg-elevated border border-white/10 cursor-pointer" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Додати підтему</span>
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Твої підтеми</h4>
+          <div id="custom-categories-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Confirm Dialog -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-surface border border-white/10 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+    <div class="glass-modal border w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
       <h3 id="confirm-title" class="text-lg font-bold text-white">Підтвердження</h3>
       <p id="confirm-text" class="text-sm text-slate-300"></p>
       <div class="flex justify-end gap-2">
@@ -831,6 +1091,84 @@
         movie:  { label: 'Фільм',    plural: 'Фільми',  icon: 'film',      color: '#F43F5E', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',   defaultUnit: 'фільм' },
         other:  { label: 'Інше',     plural: 'Інше',    icon: 'message-circle', color: '#10B981', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', defaultUnit: 'год.' }
       };
+
+      function getCategoryMeta(key) {
+        if (TYPE_META[key]) return TYPE_META[key];
+        const custom = (state && Array.isArray(state.customCategories))
+          ? state.customCategories.find(c => c.key === key)
+          : null;
+        if (custom) {
+          return {
+            key: custom.key,
+            label: custom.label,
+            plural: custom.label,
+            icon: custom.icon || 'bookmark',
+            color: custom.color || '#EC4899',
+            badge: '',
+            custom: true,
+            defaultUnit: custom.unit || 'шт.'
+          };
+        }
+        return TYPE_META.other;
+      }
+
+      function renderCategoryBadge(key, extraClass = '') {
+        const tm = getCategoryMeta(key);
+        if (tm.custom) {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border ${extraClass}" style="background:${tm.color}24; color:${tm.color}; border-color:${tm.color}55;"><i data-lucide="${escapeHtml(tm.icon)}" class="w-3 h-3"></i>${escapeHtml(tm.label)}</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border ${tm.badge} ${extraClass}"><i data-lucide="${tm.icon}" class="w-3 h-3"></i>${tm.label}</span>`;
+      }
+
+      function getAllMediaTypeKeys() {
+        const base = ['game', 'anime', 'series', 'movie'];
+        const custom = (state && Array.isArray(state.customCategories)) ? state.customCategories.map(c => c.key) : [];
+        return [...base, ...custom];
+      }
+
+      function getAllStreamCategoryKeys() {
+        const base = ['game', 'anime', 'series', 'movie', 'other'];
+        const custom = (state && Array.isArray(state.customCategories)) ? state.customCategories.map(c => c.key) : [];
+        return [...base, ...custom];
+      }
+
+      function populateCategorySelects() {
+        const mediaOpts = getAllMediaTypeKeys().map(k => {
+          const m = getCategoryMeta(k);
+          return `<option value="${escapeHtml(k)}">${escapeHtml(m.label)}</option>`;
+        }).join('');
+        const streamOpts = getAllStreamCategoryKeys().map(k => {
+          const m = getCategoryMeta(k);
+          return `<option value="${escapeHtml(k)}">${escapeHtml(m.label)}</option>`;
+        }).join('');
+
+        const mSel = document.getElementById('media-type');
+        if (mSel) {
+          const prev = mSel.value;
+          mSel.innerHTML = mediaOpts;
+          if ([...mSel.options].some(o => o.value === prev)) mSel.value = prev;
+        }
+        ['timer-category', 'stream-category', 'log-category'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = streamOpts;
+          if (id === 'timer-category' && timer.category && [...el.options].some(o => o.value === timer.category)) {
+            el.value = timer.category;
+          } else if ([...el.options].some(o => o.value === prev)) {
+            el.value = prev;
+          }
+        });
+      }
+
+      function normalizeState(parsed) {
+        return {
+          media: Array.isArray(parsed?.media) ? parsed.media : [],
+          schedule: Array.isArray(parsed?.schedule) ? parsed.schedule : [],
+          sessions: Array.isArray(parsed?.sessions) ? parsed.sessions : [],
+          customCategories: Array.isArray(parsed?.customCategories) ? parsed.customCategories : []
+        };
+      }
 
       const STATUS_META = {
         in_progress: { label: 'В процесі',  badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
@@ -897,6 +1235,7 @@
 
       function getDemoState() {
         return {
+          customCategories: [],
           media: [
             {
               id: 'm1', title: 'S.T.A.L.K.E.R. 2: Heart of Chornobyl', type: 'game', status: 'in_progress',
@@ -980,7 +1319,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.media) && Array.isArray(parsed.schedule) && Array.isArray(parsed.sessions)) {
-              return parsed;
+              return normalizeState(parsed);
             }
           }
         } catch (e) {}
@@ -1084,15 +1423,15 @@
         document.querySelectorAll('.nav-btn').forEach(btn => {
           const active = btn.dataset.tab === tab;
           btn.className = active
-            ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-violet-600/20 text-violet-300 border border-violet-500/30 transition-all'
-            : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 border border-transparent transition-all';
+            ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-elevated text-white border border-white/10 shadow-sm transition-all'
+            : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/[0.05] border border-transparent transition-all';
         });
 
         document.querySelectorAll('.mob-nav-btn').forEach(btn => {
           const active = btn.dataset.tab === tab;
           btn.className = active
-            ? 'mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold text-violet-400 relative'
-            : 'mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-400 relative';
+            ? 'mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold bg-elevated text-white relative transition-all'
+            : 'mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium text-zinc-400 relative transition-all';
         });
 
         renderCurrentTab();
@@ -1134,37 +1473,45 @@
       function renderDashboard() {
         const st = getStats();
         document.getElementById('dashboard-kpis').innerHTML = `
-          <div class="glass-card p-4">
-            <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
-              <span>Настрімлено всього</span>
-              <i data-lucide="clock" class="w-4 h-4 text-violet-400"></i>
+          <div class="glass-card kpi-tile p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Настрімлено</span>
+              <span class="w-8 h-8 rounded-xl bg-violet-500/15 text-violet-300 flex items-center justify-center ring-1 ring-violet-500/20">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </span>
             </div>
-            <div class="text-xl md:text-2xl font-bold text-white">${formatDuration(st.totalMinutes)}</div>
-            <div class="text-[11px] text-slate-400 mt-1">За тиждень: ${formatDuration(st.weekMinutes)}</div>
+            <div class="text-2xl md:text-[26px] font-bold tracking-tight text-white tabular-nums">${formatDuration(st.totalMinutes)}</div>
+            <div class="text-xs text-zinc-500 mt-1.5">За 7 днів: <span class="text-zinc-300 font-medium">${formatDuration(st.weekMinutes)}</span></div>
           </div>
-          <div class="glass-card p-4">
-            <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
-              <span>У процесі</span>
-              <i data-lucide="play" class="w-4 h-4 text-emerald-400"></i>
+          <div class="glass-card kpi-tile p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">У процесі</span>
+              <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center ring-1 ring-emerald-500/20">
+                <i data-lucide="play" class="w-4 h-4"></i>
+              </span>
             </div>
-            <div class="text-xl md:text-2xl font-bold text-white">${st.inProgressCount}</div>
-            <div class="text-[11px] text-slate-400 mt-1">У планах: ${st.plannedCount} тайтлів</div>
+            <div class="text-2xl md:text-[26px] font-bold tracking-tight text-white tabular-nums">${st.inProgressCount}</div>
+            <div class="text-xs text-zinc-500 mt-1.5">У планах: <span class="text-zinc-300 font-medium">${st.plannedCount} тайтлів</span></div>
           </div>
-          <div class="glass-card p-4">
-            <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
-              <span>Завершено</span>
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+          <div class="glass-card kpi-tile p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Завершено</span>
+              <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center ring-1 ring-amber-500/20">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </span>
             </div>
-            <div class="text-xl md:text-2xl font-bold text-white">${st.completedCount}</div>
-            <div class="text-[11px] text-slate-400 mt-1">Усього в базі: ${state.media.length}</div>
+            <div class="text-2xl md:text-[26px] font-bold tracking-tight text-white tabular-nums">${st.completedCount}</div>
+            <div class="text-xs text-zinc-500 mt-1.5">Усього в базі: <span class="text-zinc-300 font-medium">${state.media.length}</span></div>
           </div>
-          <div class="glass-card p-4">
-            <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
-              <span>Заплановано стрімів</span>
-              <i data-lucide="calendar" class="w-4 h-4 text-cyan-400"></i>
+          <div class="glass-card kpi-tile p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Анонсовано</span>
+              <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center ring-1 ring-cyan-500/20">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+              </span>
             </div>
-            <div class="text-xl md:text-2xl font-bold text-white">${st.upcomingStreamsCount}</div>
-            <div class="text-[11px] text-slate-400 mt-1">Середній ефір: ${formatDuration(st.avgMinutes)}</div>
+            <div class="text-2xl md:text-[26px] font-bold tracking-tight text-white tabular-nums">${st.upcomingStreamsCount}</div>
+            <div class="text-xs text-zinc-500 mt-1.5">Середній ефір: <span class="text-zinc-300 font-medium">${formatDuration(st.avgMinutes)}</span></div>
           </div>
         `;
 
@@ -1189,14 +1536,13 @@
           upContainer.innerHTML = `<div class="glass-card p-5 text-center text-slate-400 text-sm">Найближчих стрімів ще не заплановано.</div>`;
         } else {
           upContainer.innerHTML = upcoming.map(s => {
-            const tm = TYPE_META[s.category] || TYPE_META.other;
             const isToday = s.date === isoDate(0);
             return `
               <div class="glass-card p-3.5 space-y-2">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 mb-1">
-                      <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${tm.badge}">${tm.label}</span>
+                      ${renderCategoryBadge(s.category, 'text-[10px]')}
                       ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-semibold">Сьогодні</span>' : ''}
                     </div>
                     <h4 class="text-sm font-semibold text-white truncate">${escapeHtml(s.title)}</h4>
@@ -1218,7 +1564,7 @@
 
       // Reusable Media Card
       function renderMediaCard(m, compact = false) {
-        const tm = TYPE_META[m.type] || TYPE_META.other;
+        const tm = getCategoryMeta(m.type);
         const sm = STATUS_META[m.status] || STATUS_META.planned;
         const total = Number(m.total) || 0;
         const current = Number(m.current) || 0;
@@ -1226,14 +1572,11 @@
         const step = m.type === 'game' ? 1 : 1;
 
         return `
-          <div class="glass-card p-4 flex flex-col justify-between gap-3 transition-all">
+          <div class="glass-card p-5 flex flex-col justify-between gap-4 hover:-translate-y-0.5">
             <div class="space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${tm.badge}">
-                    <i data-lucide="${tm.icon}" class="w-3 h-3"></i>
-                    ${tm.label}
-                  </span>
+                  ${renderCategoryBadge(m.type, 'text-[11px]')}
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${sm.badge}">${sm.label}</span>
                 </div>
                 ${m.rating > 0 ? `<span class="text-xs font-bold text-amber-400 flex items-center gap-0.5 shrink-0">★ ${m.rating}</span>` : ''}
@@ -1280,21 +1623,25 @@
 
       // RENDER: Library
       function renderLibrary() {
-        const counts = { all: state.media.length, game: 0, anime: 0, series: 0, movie: 0 };
-        state.media.forEach(m => { if (counts[m.type] !== undefined) counts[m.type]++; });
+        const keys = getAllMediaTypeKeys();
+        const counts = { all: state.media.length };
+        keys.forEach(k => counts[k] = 0);
+        state.media.forEach(m => {
+          counts[m.type] = (counts[m.type] || 0) + 1;
+        });
 
         const pills = [
           { key: 'all', label: `Усі (${counts.all})` },
-          { key: 'game', label: `Ігри (${counts.game})` },
-          { key: 'anime', label: `Аніме (${counts.anime})` },
-          { key: 'series', label: `Серіали (${counts.series})` },
-          { key: 'movie', label: `Фільми (${counts.movie})` }
+          ...keys.map(k => ({ key: k, label: `${getCategoryMeta(k).plural} (${counts[k] || 0})` }))
         ];
 
         document.getElementById('type-filter-pills').innerHTML = pills.map(p => {
           const active = libTypeFilter === p.key;
-          return `<button data-type-pill="${p.key}" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border ${active ? 'bg-violet-600 text-white border-violet-500' : 'bg-bg text-slate-400 border-white/10 hover:text-white'}">${p.label}</button>`;
-        }).join('');
+          return `<button data-type-pill="${escapeHtml(p.key)}" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border ${active ? 'bg-white text-zinc-950 border-white shadow-sm' : 'bg-zinc-900/70 text-zinc-400 border-white/[0.06] hover:text-white hover:bg-zinc-800/80'}">${escapeHtml(p.label)}</button>`;
+        }).join('') + `<button id="btn-manage-categories" type="button" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-dashed border-violet-400/50 text-violet-300 hover:bg-violet-500/15 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Підтема</span></button>`;
+
+        const manageBtn = document.getElementById('btn-manage-categories');
+        if (manageBtn) manageBtn.addEventListener('click', openCategoriesModal);
 
         const q = (document.getElementById('lib-search').value || '').trim().toLowerCase();
         const statusFilter = document.getElementById('lib-status-filter').value;
@@ -1384,12 +1731,11 @@
           listEl.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">На цю дату стрімів немає.<br><span class="text-xs text-slate-500">Натисніть «+», щоб додати.</span></div>`;
         } else {
           listEl.innerHTML = dayEvents.map(s => {
-            const tm = TYPE_META[s.category] || TYPE_META.other;
             const media = state.media.find(m => m.id === s.mediaId);
             return `
               <div class="p-3 rounded-xl bg-bg border border-white/10 space-y-2">
                 <div class="flex items-start justify-between gap-2">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${tm.badge}">${tm.label}</span>
+                  ${renderCategoryBadge(s.category, 'text-[10px]')}
                   <span class="text-[10px] font-semibold ${s.status === 'done' ? 'text-emerald-400' : 'text-cyan-400'}">${s.status === 'done' ? 'Проведено' : 'Заплановано'}</span>
                 </div>
                 <div>
@@ -1489,6 +1835,7 @@
 
       // RENDER: Tracker
       function renderTracker() {
+        populateCategorySelects();
         populateMediaSelects();
         document.getElementById('timer-title').value = timer.title || '';
         document.getElementById('timer-category').value = timer.category || 'game';
@@ -1505,13 +1852,12 @@
           return;
         }
         container.innerHTML = list.map(s => {
-          const tm = TYPE_META[s.category] || TYPE_META.other;
           const media = state.media.find(m => m.id === s.mediaId);
           return `
             <div class="glass-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="space-y-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${tm.badge}">${tm.label}</span>
+                  ${renderCategoryBadge(s.category, 'text-[10px]')}
                   <span class="text-xs text-slate-400">${formatDateUk(s.date)}</span>
                   ${media ? `<span class="text-xs text-violet-300 truncate">• ${escapeHtml(media.title)}</span>` : ''}
                 </div>
@@ -1555,8 +1901,9 @@
         `;
 
         if (!window.Chart) return;
-        Chart.defaults.color = '#94A3B8';
-        Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+        const isLightMode = document.documentElement.classList.contains('light');
+        Chart.defaults.color = isLightMode ? '#475569' : '#94A3B8';
+        Chart.defaults.borderColor = isLightMode ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)';
 
         // 1. Hours last 14 days
         const labels = [];
@@ -1590,20 +1937,23 @@
           }
         });
 
-        // 2. Categories Doughnut
-        const catMins = { game: 0, anime: 0, series: 0, movie: 0, other: 0 };
+        // 2. Categories Doughnut (supports custom sub-themes)
+        const allCatKeys = getAllStreamCategoryKeys();
+        const catMins = {};
+        allCatKeys.forEach(k => catMins[k] = 0);
         state.sessions.forEach(s => {
           const k = catMins[s.category] !== undefined ? s.category : 'other';
           catMins[k] += Number(s.durationMin) || 0;
         });
+        const nonZeroKeys = allCatKeys.filter((k, i) => catMins[k] > 0 || i < 5);
         if (chartCategories) chartCategories.destroy();
         chartCategories = new Chart(document.getElementById('chart-categories'), {
           type: 'doughnut',
           data: {
-            labels: Object.keys(catMins).map(k => TYPE_META[k].plural),
+            labels: nonZeroKeys.map(k => getCategoryMeta(k).plural),
             datasets: [{
-              data: Object.values(catMins).map(m => Number((m / 60).toFixed(1))),
-              backgroundColor: ['#8B5CF6', '#F59E0B', '#06B6D4', '#F43F5E', '#10B981'],
+              data: nonZeroKeys.map(k => Number((catMins[k] / 60).toFixed(1))),
+              backgroundColor: nonZeroKeys.map(k => getCategoryMeta(k).color),
               borderWidth: 0
             }]
           },
@@ -1659,6 +2009,7 @@
 
       // Open Media Modal
       function openMediaModal(mediaId = null) {
+        populateCategorySelects();
         const form = document.getElementById('form-media');
         form.reset();
         const delBtn = document.getElementById('media-delete-btn');
@@ -1691,6 +2042,7 @@
 
       // Open Stream Modal
       function openStreamModal(streamId = null, defaultDate = null) {
+        populateCategorySelects();
         populateMediaSelects();
         const form = document.getElementById('form-stream');
         form.reset();
@@ -1755,7 +2107,7 @@
       // Auto-unit on media type change
       document.getElementById('media-type').addEventListener('change', (e) => {
         if (!document.getElementById('media-id').value) {
-          document.getElementById('media-unit').value = TYPE_META[e.target.value]?.defaultUnit || 'год.';
+          document.getElementById('media-unit').value = getCategoryMeta(e.target.value).defaultUnit || 'год.';
         }
       });
 
@@ -1861,6 +2213,7 @@
 
       // Manual Log
       document.getElementById('log-manual-btn').addEventListener('click', () => {
+        populateCategorySelects();
         populateMediaSelects();
         document.getElementById('form-log').reset();
         document.getElementById('log-date').value = isoDate(0);
@@ -2124,7 +2477,7 @@
           try {
             const parsed = JSON.parse(String(reader.result));
             if (parsed && Array.isArray(parsed.media) && Array.isArray(parsed.schedule) && Array.isArray(parsed.sessions)) {
-              state = parsed;
+              state = normalizeState(parsed);
               saveState();
               renderCurrentTab();
               toast('Базу успішно імпортовано!', 'success');
@@ -2150,7 +2503,7 @@
 
       document.getElementById('btn-clear-all').addEventListener('click', () => {
         askConfirm('Очистити всю базу?', 'Усі тайтли, стріми в календарі та історія будуть видалені.', () => {
-          state = { media: [], schedule: [], sessions: [] };
+          state = { media: [], schedule: [], sessions: [], customCategories: [] };
           saveState();
           renderCurrentTab();
           toast('Базу повністю очищено', 'info');
@@ -2280,6 +2633,7 @@
           media: state.media,
           schedule: state.schedule,
           sessions: state.sessions,
+          customCategories: Array.isArray(state.customCategories) ? state.customCategories : [],
           updatedAt: Date.now()
         };
         ref.set(payload)
@@ -2345,11 +2699,7 @@
               const data = snap.data();
               if (data && Array.isArray(data.media) && Array.isArray(data.schedule) && Array.isArray(data.sessions)) {
                 isApplyingRemote = true;
-                state = {
-                  media: data.media,
-                  schedule: data.schedule,
-                  sessions: data.sessions
-                };
+                state = normalizeState(data);
                 saveState(true);
                 isApplyingRemote = false;
                 cloudLastSyncAt = Date.now();
@@ -2442,9 +2792,104 @@
         }
       });
 
+      // ===== THEME (DARK / LIGHT) =====
+      const THEME_KEY = 'streamvault_theme_v1';
+      function applyTheme(theme) {
+        const isLight = theme === 'light';
+        document.documentElement.classList.toggle('light', isLight);
+        document.documentElement.classList.toggle('dark', !isLight);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isLight ? '#EEF2FF' : '#09090B');
+
+        const dIcon = document.getElementById('theme-icon-desktop');
+        const mIcon = document.getElementById('theme-icon-mobile');
+        const dLabel = document.getElementById('theme-label-desktop');
+        const dKnob = document.getElementById('theme-knob-desktop');
+
+        if (dIcon) dIcon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+        if (mIcon) mIcon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+        if (dLabel) dLabel.textContent = isLight ? 'Темна тема' : 'Світла тема';
+        if (dKnob) dKnob.style.transform = isLight ? 'translateX(16px)' : 'translateX(0)';
+
+        try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch (e) {}
+        if (activeTab === 'stats') renderStats();
+        if (window.lucide) lucide.createIcons();
+      }
+      function toggleTheme() {
+        const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+        applyTheme(next);
+      }
+      document.getElementById('theme-toggle-desktop').addEventListener('click', toggleTheme);
+      document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+
+      // ===== CUSTOM CATEGORIES / SUB-THEMES =====
+      function renderCustomCategoriesList() {
+        const listEl = document.getElementById('custom-categories-list');
+        if (!listEl) return;
+        const arr = Array.isArray(state.customCategories) ? state.customCategories : [];
+        if (arr.length === 0) {
+          listEl.innerHTML = `<div class="p-4 rounded-xl bg-bg/50 border border-white/5 text-center text-xs text-slate-400">Власних підтем ще немає. Додай першу вище!</div>`;
+          return;
+        }
+        listEl.innerHTML = arr.map(c => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-bg/60 border border-white/10">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderCategoryBadge(c.key, 'text-xs')}
+              <span class="text-[11px] text-slate-400">(${escapeHtml(c.unit || 'шт.')})</span>
+            </div>
+            <button data-del-category="${escapeHtml(c.key)}" type="button" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition" title="Видалити підтему">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openCategoriesModal() {
+        renderCustomCategoriesList();
+        openModal('modal-categories');
+      }
+
+      document.getElementById('form-category').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const label = document.getElementById('cat-label').value.trim();
+        if (!label) return;
+        const unit = document.getElementById('cat-unit').value.trim() || 'шт.';
+        const icon = document.getElementById('cat-icon').value || 'bookmark';
+        const color = document.getElementById('cat-color').value || '#EC4899';
+        const key = 'custom_' + Date.now().toString(36);
+        if (!Array.isArray(state.customCategories)) state.customCategories = [];
+        state.customCategories.push({ key, label, unit, icon, color });
+        saveState();
+        populateCategorySelects();
+        document.getElementById('form-category').reset();
+        document.getElementById('cat-unit').value = 'шт.';
+        document.getElementById('cat-color').value = '#EC4899';
+        renderCustomCategoriesList();
+        renderCurrentTab();
+        toast(`Підтему «${label}» додано!`, 'success');
+      });
+
+      document.getElementById('custom-categories-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-category]');
+        if (!btn) return;
+        const key = btn.dataset.delCategory;
+        const cat = (state.customCategories || []).find(c => c.key === key);
+        askConfirm('Видалити підтему?', `Підтему «${cat ? cat.label : ''}» буде прибрано зі списку (уже додані тайтли залишаться).`, () => {
+          state.customCategories = (state.customCategories || []).filter(c => c.key !== key);
+          if (libTypeFilter === key) libTypeFilter = 'all';
+          saveState();
+          populateCategorySelects();
+          renderCustomCategoriesList();
+          renderCurrentTab();
+          toast('Підтему видалено', 'info');
+        });
+      });
+
       // Init
       ensureTimerTick();
       switchTab('dashboard');
+      try { applyTheme(localStorage.getItem(THEME_KEY) || 'dark'); } catch (e) { applyTheme('dark'); }
       const savedCloud = loadCloudConfig();
       if (savedCloud && savedCloud.config && savedCloud.roomId) {
         connectCloud(savedCloud.config, savedCloud.roomId, true);
